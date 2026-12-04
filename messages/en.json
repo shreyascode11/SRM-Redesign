@@ -2350,7 +2350,8 @@
       "title": "A walk around campus",
       "intro": "Ten stops in walking order from the main gate: the same as the guided tour in Walk SRM, where you can take it in 3D first.",
       "cta": "Take the tour in 3D",
-      "page": "Open the page"
+      "page": "Open the page",
+      "in3d": "See it in 3D"
     },
     "call": {
       "title": "Before you come",
