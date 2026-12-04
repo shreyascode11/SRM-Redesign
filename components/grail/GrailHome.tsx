@@ -100,16 +100,26 @@ export async function GrailHome() {
 
   const camberQuest = byId("camber");
 
-  // The hero ring: quest cards and kolam tiles, alternating (decorative copies of the quests below).
-  const ringItems = quests.slice(0, 6).flatMap((q, i) => [
-    <div key={q.id} className="grail-mini">
-      <Kolam variant={STAT_KOLAM[q.stat]} color={STAT_COLOR[q.stat]} className="size-9" />
-      <p className="mt-3 text-[11px] font-semibold text-[#555]">{t("board.raises", { stat: statName(q.stat) })}</p>
-      <p className="mt-1 text-[17px] leading-tight font-bold">{q.title}</p>
-      <p className="mt-2 text-[11px] leading-snug text-[#555]">{q.proof}</p>
-    </div>,
-    <Kolam key={`k${i}`} variant={KOLAMS[i % 4]!} color={STAT_COLOR[STATS[(i + 1) % 4]!]} className="grail-tile" />,
-  ]);
+  // The hero ring: quest cards and number cards, alternating (decorative copies of the quests and proof below).
+  const ringItems = quests.slice(0, 6).flatMap((q, i) => {
+    const p = proofs[i];
+    const ground = STAT_COLOR[STATS[(i + 1) % 4]!];
+    return [
+      <div key={q.id} className="grail-mini grail-mini-quest">
+        <Kolam variant={STAT_KOLAM[q.stat]} color={STAT_COLOR[q.stat]} className="size-9 shrink-0" />
+        <p className="mt-3 text-[11px] font-semibold text-[#555]">{t("board.raises", { stat: statName(q.stat) })}</p>
+        <p className="grail-mini-title mt-1 text-[17px] leading-tight font-bold">{q.title}</p>
+        <p className="grail-mini-proof mt-auto text-[11px] leading-snug text-[#555]">{q.proof}</p>
+      </div>,
+      p ? (
+        <div key={`p${i}`} className="grail-mini grail-mini-stat" style={{ background: ground }}>
+          <Kolam variant={KOLAMS[i % 4]!} color={ground} className="size-9 shrink-0" />
+          <p className="grail-num mt-auto text-[44px] leading-none">{p.big}</p>
+          <p className="mt-2 text-[12px] leading-snug font-semibold">{p.label}</p>
+        </div>
+      ) : null,
+    ].filter((x) => x !== null);
+  });
 
   const statNames = Object.fromEntries(STATS.map((s) => [s, statName(s)])) as Record<Stat, string>;
   const announce = Object.fromEntries(

@@ -8,13 +8,12 @@ const RUNGS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 /**
  * The hero's DNA helix, standing upright like the reference's turning column of cards: two strands spiral round
  * a vertical axis, with SRM's emblem at the centre. The helix turns; each card faces outward, so it
- * swings edge-on at the sides, and when it's behind you see its back, a kolam pattern, never mirrored text.
+ * swings edge-on at the sides, and when it's behind you see its back: another card, turned so it never reads mirrored.
  * Plain CSS 3D: no library, runs on the compositor. Decorative, so hidden from screen readers; it moves on its own,
  * so it has a pause button (WCAG 2.2.2). Still under reduced motion or Lite Mode.
  */
 export function HeroRing({ items, center, pause, play }: { items: React.ReactNode[]; center: React.ReactNode; pause: string; play: string }) {
   const [paused, setPaused] = useState(false);
-  const backs = items.filter((_, i) => i % 2 === 1);
   const cells = RUNGS.map((j, r) => ({ j, cards: [0, 1].map((strand) => ({ strand, i: r * 2 + strand })) }));
   return (
     <div className="relative mb-10 lg:mb-16">
@@ -27,7 +26,7 @@ export function HeroRing({ items, center, pause, play }: { items: React.ReactNod
                   <div key={strand} className="grail-helix-item" style={{ "--strand": strand } as React.CSSProperties}>
                     <div className="grail-ring-face">
                       <div className="grail-helix-front">{items[i % items.length]}</div>
-                      <div className="grail-helix-back">{backs[(i + 1) % backs.length]}</div>
+                      <div className="grail-helix-back">{items[(i + 5) % items.length]}</div>
                     </div>
                   </div>
                 ))}

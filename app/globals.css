@@ -953,22 +953,12 @@ html:has([data-grail]) {
 .grail-helix-front {
   backface-visibility: hidden;
 }
-/* The card's back: a dark card with a kolam on it, so nothing is ever seen mirrored. */
+/* The card's back: another whole card, turned round so its words read the right way. */
 .grail-helix-back {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 18px;
-  background: #1b1b1b;
   transform: rotateY(180deg);
   backface-visibility: hidden;
-}
-.grail-helix-back > * {
-  width: 62%;
-  height: auto;
-  aspect-ratio: 1;
-  box-shadow: none;
 }
 .grail-helix-center {
   position: absolute;
@@ -994,33 +984,52 @@ html:has([data-grail]) {
     transform: rotateY(-360deg);
   }
 }
+/* Every card in the helix is the same size, so a card's back (another card) fits it exactly. */
 .grail-mini {
+  display: flex;
+  flex-direction: column;
   width: 176px;
+  height: 228px;
+  overflow: hidden;
   border-radius: 18px;
   background: #f5f5f5;
   padding: 14px;
   color: #000000;
   box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
 }
-.grail-tile {
-  display: block;
-  width: 132px;
-  height: 132px;
-  box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
-  border-radius: 22px;
+.grail-mini-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.grail-mini-proof {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  padding-top: 8px;
+}
+/* A number card: a real figure from the proof wall on one of the four stat colours. */
+.grail-mini-stat {
+  color: #141310;
+}
+.grail-mini-stat svg {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  border-radius: 7px;
 }
 @media (max-width: 63.99rem) {
   .grail-mini {
     width: 132px;
+    height: 172px;
     padding: 10px;
     font-size: 0.8em;
   }
-  .grail-mini p:last-child {
+  .grail-mini-proof {
     display: none;
   }
-  .grail-tile {
-    width: 92px;
-    height: 92px;
+  .grail-mini-stat .grail-num {
+    font-size: 34px;
   }
 }
 [data-motion="reduce"] .grail-helix {
