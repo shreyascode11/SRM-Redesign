@@ -77,11 +77,16 @@ export default async function VisitPage({ params }: Params) {
               <div className="flex flex-col gap-1">
                 <h3 className="text-xl font-bold">{p.name}</h3>
                 <p className="text-fg-muted">{script.ui[`tour_${p.id}`]}</p>
-                {p.href ? (
-                  <a href={p.href} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                    {t("walk.page")} →
-                  </a>
-                ) : null}
+                <div className="flex flex-wrap gap-x-5">
+                  <Link href={`/walk?at=${p.id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                    🧭 {t("walk.in3d")}
+                  </Link>
+                  {p.href ? (
+                    <a href={p.href} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                      {t("walk.page")} →
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </li>
           ))}
