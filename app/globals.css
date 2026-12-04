@@ -714,7 +714,10 @@ html:has([data-grail]) {
   line-height: 0.92;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  /* The heading is the box its longest word is measured against (see .grail-fit). */
+}
+/* A Rise heading is the box its longest word is measured against (see .grail-fit). Only Rise headings: they are
+   always full-width blocks, and containment would collapse a heading that sizes itself to its text. */
+.grail-display:has(> .grail-fit) {
   container-type: inline-size;
 }
 /* A long word ("Kattankulathur") never breaks between letters: the heading shrinks until it fits on a line. */
