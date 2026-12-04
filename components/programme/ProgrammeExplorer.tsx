@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Crest } from "@/components/grail/Crest";
 import { CompareToggle } from "@/components/programme/CompareToggle";
+import { SaveHeart } from "@/components/shortlist/SaveHeart";
 import { Link } from "@/lib/i18n";
 import { parseCompare, readCompareSnapshot, serverCompareSnapshot, subscribeCompare } from "@/lib/compare";
 import { recommend } from "@/lib/recommend";
@@ -179,7 +180,10 @@ export function ProgrammeExplorer({ cards, colleges, strings }: { cards: Explore
               <p className="text-fg-muted">{p.campuses}</p>
             </div>
             {/* Above the stretched link, so it stays its own button. */}
-            <CompareToggle slug={p.slug} name={p.name} className="relative z-10 text-fg" />
+            <div className="relative z-10 flex flex-wrap items-center gap-x-4">
+              <SaveHeart kind="p" slug={p.slug} name={p.name} className="text-fg" />
+              <CompareToggle slug={p.slug} name={p.name} className="text-fg" />
+            </div>
           </div>
         </li>
       ))}

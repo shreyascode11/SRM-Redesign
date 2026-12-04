@@ -9,6 +9,7 @@ import { recommend } from "@/lib/recommend";
 import { SectionNav } from "@/components/grail/SectionNav";
 import { AskSenior, type SeniorThread } from "@/components/programme/AskSenior";
 import { CompareToggle } from "@/components/programme/CompareToggle";
+import { SaveHeart } from "@/components/shortlist/SaveHeart";
 import { CostCalculator, type CostRoom } from "@/components/programme/CostCalculator";
 import hostelData from "@/content/hostels.json";
 import { SaveOffline } from "@/components/ui/SaveOffline";
@@ -186,6 +187,7 @@ export default async function ProgrammePage({ params }: Params) {
             {t("call")}: {phones[0]!.display}
           </a>
           <CompareToggle slug={p.slug} name={p.name} className="rounded-full border border-[var(--line)] px-6 text-base text-[var(--fg)] hover:border-[var(--fg)]" />
+          <SaveHeart kind="p" slug={p.slug} name={p.name} className="rounded-full border border-[var(--line)] px-6 text-base text-[var(--fg)] hover:border-[var(--fg)]" />
           <SaveOffline />
         </div>
         {/* At a glance: the four facts most people came for, above the fold. */}
