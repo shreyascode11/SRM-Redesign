@@ -18,8 +18,9 @@ import { toon } from "./curve";
  * loop: what someone keeps doing while standing still, once their club quest is done.
  */
 export type Loop = "" | "dance" | "strum" | "paint" | "stargaze" | "game";
-export type Anim = { speed: number; wave: number; cheer: number; talk: number; look: number; air: number; dance: number; loop: Loop };
-export const newAnim = (): Anim => ({ speed: 0, wave: 0, cheer: 0, talk: 0, look: 0, air: 0, dance: 0, loop: "" });
+/** swim: 0 on land … 1 swimming (eased in and out by the scene as you enter or leave the water). */
+export type Anim = { speed: number; wave: number; cheer: number; talk: number; look: number; air: number; dance: number; loop: Loop; swim: number };
+export const newAnim = (): Anim => ({ speed: 0, wave: 0, cheer: 0, talk: 0, look: 0, air: 0, dance: 0, loop: "", swim: 0 });
 
 export const PALETTE = {
   skin: ["#f6dcc8", "#e8bf9f", "#cf9a72", "#b07a54", "#8d5b3c", "#65412a"],
@@ -392,6 +393,32 @@ export function Character({ outfit, anim, scale = 1, blob = false }: { outfit: O
       if (a.talk > 0) a.talk -= dt;
     }
     if (body.current) body.current.rotation.z = 0;
+
+    // ── Swimming: lean into the water, arms turning over in a front crawl, legs kicking ──
+    const sw = a.swim;
+    if (root.current) {
+      root.current.rotation.x = sw * 1.25;
+      root.current.position.y = sw * 0.12;
+    }
+    if (sw > 0.02 && armL.current && armR.current && elbowL.current && elbowR.current && legL.current && legR.current && kneeL.current && kneeR.current) {
+      const mix = THREE.MathUtils.lerp;
+      // Faster strokes when you're moving; a slow paddle when you're not.
+      const stroke = t * (2.2 + Math.min(a.speed, 4) * 0.9);
+      armL.current.rotation.x = mix(armL.current.rotation.x, -(stroke % (Math.PI * 2)), sw);
+      armR.current.rotation.x = mix(armR.current.rotation.x, -((stroke + Math.PI) % (Math.PI * 2)), sw);
+      armL.current.rotation.z = mix(armL.current.rotation.z, -0.15, sw);
+      armR.current.rotation.z = mix(armR.current.rotation.z, 0.15, sw);
+      elbowL.current.rotation.x = mix(elbowL.current.rotation.x, -0.35, sw);
+      elbowR.current.rotation.x = mix(elbowR.current.rotation.x, -0.35, sw);
+      legL.current.rotation.x = mix(legL.current.rotation.x, Math.sin(t * 9) * 0.32, sw);
+      legR.current.rotation.x = mix(legR.current.rotation.x, -Math.sin(t * 9) * 0.32, sw);
+      kneeL.current.rotation.x = mix(kneeL.current.rotation.x, 0.15, sw);
+      kneeR.current.rotation.x = mix(kneeR.current.rotation.x, 0.15, sw);
+      if (head.current) head.current.rotation.x = mix(head.current.rotation.x, -0.85 + Math.sin(stroke) * 0.12, sw);
+      if (body.current) body.current.position.y = 0;
+      if (torso.current) torso.current.rotation.y = Math.sin(stroke) * 0.25 * sw;
+      if (sw > 0.5) return; // no standing loops (dances) in the water
+    }
 
     // ── Standing loops: dancing, strumming a guitar, painting, stargazing, gaming ──
     if (a.dance > 0) a.dance = k > 0.3 ? 0 : a.dance - dt; // walking off ends the dance
