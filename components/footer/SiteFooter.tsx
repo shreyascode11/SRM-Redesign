@@ -71,7 +71,8 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-line-subtle bg-bg text-fg">
       <h2 className="sr-only">{t("label")}</h2>
-      <div className="site-container py-12 lg:py-16">
+      {/* Room at the bottom on phones, so the floating helper button never covers the last lines. */}
+      <div className="site-container pt-12 pb-24 lg:py-16">
         <section
           aria-labelledby="footer-enquiry"
           className="mb-14 flex flex-col gap-5 rounded-3xl border border-line p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8"
