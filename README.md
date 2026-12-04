@@ -145,7 +145,12 @@ in the header, the homepage hero, or the campus and hostel pages.
   shoot (goals are scored, Blue against Gold). Search the map for "sports" and jump straight there.
 - **Dr T.R. Paarivendhar Aquatic Complex**, behind the ground, modelled on photos of it: a ten-lane 50 m pool beside a
   stand of blue seats, a diving pool under a blue-and-white tower with platforms up to 10 m, a training pool with lane
-  ropes, the light-blue complex building and a scoreboard.
+  ropes, the light-blue complex building and a scoreboard. Walk into any pool and you **swim** (front crawl, ripples,
+  no jumping till you climb out); friends in your room see you swim too.
+- **Lap race**: cross the finish line on the running track and the clock starts; go all the way round for your lap
+  time. Your best lap is kept, and friends in your room see your times in the chat.
+- **Links to a spot**: `/walk?at=<place>` starts the game at that place. The homepage links straight to the pool, the
+  track and Potheri station, and every stop on the Plan your visit page has a See it in 3D link.
 - **Guided tour.** For visitors and parents who'd rather not play: "Take the guided tour" (or 🧭 in the game) walks
   your student along real paths to ten stops, from the main gate to Potheri station, with a short card at each built
   from SRM's own published information, and the building's page one tap away.
