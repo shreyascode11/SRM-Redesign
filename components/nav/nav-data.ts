@@ -11,6 +11,8 @@ export async function getNavData(): Promise<NavData> {
   const hostelT = await getTranslations("Hostels");
   const lifeT = await getTranslations("Life");
   const visitT = await getTranslations("Visit");
+  const quizT = await getTranslations("Quiz");
+  const shortT = await getTranslations("Shortlist");
   const { campuses, colleges, featuredStory, missions, naacGrade, nirf, programmes, site, studentWork } = getContent(await getLocale());
   const universityRank = nirf.ranks.find((r) => r.id === "university")?.rank;
   const camber = studentWork[0];
@@ -41,7 +43,9 @@ export async function getNavData(): Promise<NavData> {
             title: t("startHere"),
             links: [
               { label: t("findProgramme"), href: "/programmes" },
+              { label: quizT("title"), href: "/quiz" },
               { label: t("compare"), href: "/compare" },
+              { label: shortT("title"), href: "/shortlist" },
               { label: t("undergraduate"), href: "/programmes#level-ug" },
               { label: t("postgraduate"), href: "/programmes#level-pg" },
               { label: t("admissions"), href: "/admissions" },

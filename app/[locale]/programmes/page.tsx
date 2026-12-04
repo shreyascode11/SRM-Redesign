@@ -28,6 +28,7 @@ export default async function ProgrammesPage({ params }: Params) {
   const f = await getTranslations("Pages.finder");
   const g = await getTranslations("Grail");
   const nav = await getTranslations("Nav");
+  const q = await getTranslations("Quiz");
   const { colleges, programmes, campuses, getCampus } = getContent(locale);
   const campusName = (slug: Campus["slug"]) => getCampus(slug)?.name ?? slug;
   const inr = new Intl.NumberFormat("en-IN");
@@ -59,6 +60,9 @@ export default async function ProgrammesPage({ params }: Params) {
           <a href="#find" className="grail-cta">
             {f("search")}
           </a>
+          <Link href="/quiz" className={ghostPill}>
+            🎯 {q("cta")}
+          </Link>
           <Link href="/compare" className={ghostPill}>
             {nav("compare")}
           </Link>

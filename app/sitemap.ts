@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/programmes",
     "/compare",
+    "/quiz",
     "/admissions",
     "/hostels",
     "/student-life",
