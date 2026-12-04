@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Link, usePathname } from "@/lib/i18n";
+import { ShortlistLink } from "@/components/shortlist/ShortlistLink";
 import { CommandPalette } from "./CommandPalette";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import type { NavData, NavSection } from "./types";
@@ -102,6 +103,11 @@ export function SiteHeader({ nav }: { nav: NavData }) {
 
         <CommandPalette nav={nav} />
 
+        {/* Phones reach the shortlist from the menu: the header has no room left there. */}
+        <div className="hidden sm:block">
+          <ShortlistLink />
+        </div>
+
         {/* The 3D campus game: always one tap away. */}
         <Link
           href={nav.play.href}
@@ -178,6 +184,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
             <span aria-hidden="true">🎮</span>
             {nav.play.label}
           </Link>
+          <ShortlistLink full />
         </div>
       </dialog>
     </header>
