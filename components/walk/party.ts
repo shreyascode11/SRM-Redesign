@@ -14,7 +14,8 @@ import { type Anim, newAnim, OUTFIT_SIZES } from "./Character";
  * outfits are clamped to real choices, and quest steps are only applied if they match your own game.
  */
 
-export type Pose = { x: number; z: number; h: number; y: number; sp: number; d: 0 | 1 };
+/** w: swimming (older versions of the game don't send it). */
+export type Pose = { x: number; z: number; h: number; y: number; sp: number; d: 0 | 1; w?: 0 | 1 };
 export type Friend = {
   id: string;
   name: string;
@@ -167,7 +168,7 @@ export class Party {
     pose.onMessage = (d, { peerId }) => {
       const f = this.friends.get(peerId);
       if (!f || !d || typeof d !== "object") return;
-      const p: Pose = { x: num(d.x), z: num(d.z), h: num(d.h, 100), y: Math.max(0, num(d.y, 20)), sp: Math.max(0, num(d.sp, 30)), d: d.d ? 1 : 0 };
+      const p: Pose = { x: num(d.x), z: num(d.z), h: num(d.h, 100), y: Math.max(0, num(d.y, 20)), sp: Math.max(0, num(d.sp, 30)), d: d.d ? 1 : 0, w: d.w ? 1 : 0 };
       if (!f.seen) f.draw = { x: p.x, z: p.z, h: p.h };
       f.pose = p;
       f.seen = performance.now();

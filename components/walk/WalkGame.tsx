@@ -673,7 +673,7 @@ export default function WalkGame({ script, onExit, startWithOutfit, startTour = 
       const g = game.current;
       if (!g) return;
       const r = (v: number) => Math.round(v * 100) / 100;
-      const pose: Pose = { x: r(g.pos.x), z: r(g.pos.z), h: r(g.heading), y: r(g.jumpY), sp: r(g.speed), d: g.anim.dance > 0 || g.anim.cheer > 0 ? 1 : 0 };
+      const pose: Pose = { x: r(g.pos.x), z: r(g.pos.z), h: r(g.heading), y: r(g.jumpY), sp: r(g.speed), d: g.anim.dance > 0 || g.anim.cheer > 0 ? 1 : 0, w: g.swimming ? 1 : 0 };
       const key = JSON.stringify(pose);
       const now = performance.now();
       if (key !== last || now - lastAt > 1000) {

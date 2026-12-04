@@ -49,10 +49,11 @@ function FriendAvatar({ f }: { f: Friend }) {
     a.speed = p.sp;
     a.air += ((p.y > 0.05 ? 1 : 0) - a.air) * Math.min(1, dt * 14);
     a.dance = p.d ? 0.3 : 0;
+    a.swim += ((p.w ? 1 : 0) - a.swim) * Math.min(1, dt * 5);
     const g = grp.current;
     if (g) {
       g.visible = f.seen > 0 && performance.now() - f.seen < 8000;
-      g.position.set(d.x, p.y, d.z);
+      g.position.set(d.x, p.y - a.swim * 0.4, d.z);
       g.rotation.y = d.h;
     }
     // The world curves away with distance; the label follows it down.
