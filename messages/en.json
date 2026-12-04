@@ -1650,7 +1650,12 @@
       "mp_relays": "Connected to {n} of {of} matchmaking servers",
       "mp_noRelays": "Can't reach the matchmaking servers. Check your internet, or turn off a VPN or ad blocker, then reconnect.",
       "mp_stuck": "Friend not showing up? Check you both have the same room code and keep this screen open. Some mobile data and college Wi-Fi networks block direct connections: if one of you is on mobile data, try the same Wi-Fi.",
-      "mp_reconnect": "Reconnect"
+      "mp_reconnect": "Reconnect",
+      "lapGo": "🏃 Lap started: run all the way round the track!",
+      "lapDone": "🏁 Lap: {t}. Your best: {b}",
+      "lapBest": "🏁 New best lap: {t}!",
+      "lapTime": "Lap {t}",
+      "lapChat": "ran a lap of the track in {t} 🏃"
     },
     "kinds": {
       "arrival": "Getting here",
