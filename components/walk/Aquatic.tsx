@@ -92,16 +92,38 @@ const SCREEN = () =>
     x.fillText("LANE 1-10", 128, 132);
   });
 
+/**
+ * Where the complex and its three pools are: the area's frame (centre, turn, size, and `at` from the frame's l, s to
+ * world x, z) and each pool's centre and size in that frame. Shared with the game, which lets you swim in them.
+ */
+export function poolLayout(world: World) {
+  const area = world.green.find((g) => g.s === "pool");
+  if (!area) return null;
+  const o = obb(area.p);
+  const cos = Math.cos(o.yaw);
+  const sin = Math.sin(o.yaw);
+  const at = (l: number, s: number): XZ => [o.x + cos * l + sin * s, o.z - sin * l + cos * s];
+  const L = o.L * 2;
+  const W = o.W * 2;
+  const P = { l: -L / 2 + 2.5 + 16.25, s: -W / 2 + 7.5 + 8.1, L: 32.5, W: 16.2 };
+  const D = { l: L / 2 - 2.5 - 7, s: 3.5, L: 14, W: 13 };
+  const T = { l: L / 2 - 2.5 - 8, s: -W / 2 + 6.8, L: 16, W: 8 };
+  /** Is the world point x, z in the water of one of the pools? */
+  const inWater = (x: number, z: number) => {
+    const dx = x - o.x;
+    const dz = z - o.z;
+    const l = dx * cos - dz * sin;
+    const s = dx * sin + dz * cos;
+    return [P, D, T].some((p) => Math.abs(l - p.l) < p.L / 2 && Math.abs(s - p.s) < p.W / 2);
+  };
+  return { o, at, L, W, P, D, T, inWater };
+}
+
 export function Aquatic({ world, name }: { world: World; name: string }) {
   const built = useMemo(() => {
-    const area = world.green.find((g) => g.s === "pool");
-    if (!area) return null;
-    const o = obb(area.p);
-    const cos = Math.cos(o.yaw);
-    const sin = Math.sin(o.yaw);
-    const at = (l: number, s: number): XZ => [o.x + cos * l + sin * s, o.z - sin * l + cos * s];
-    const L = o.L * 2;
-    const W = o.W * 2;
+    const lay = poolLayout(world);
+    if (!lay) return null;
+    const { o, at, L, W, P, D, T } = lay;
     const b = newBuf();
     const M = new THREE.Matrix4();
     const box = new THREE.BoxGeometry(1, 1, 1);
@@ -126,7 +148,6 @@ export function Aquatic({ world, name }: { world: World; name: string }) {
     flat("deck", 0, 0, L, W, 0.07, DECK(), false);
 
     // The 50 m pool: ten lanes, a dark coping all round, starting blocks at one end.
-    const P = { l: -L / 2 + 2.5 + 16.25, s: -W / 2 + 7.5 + 8.1, L: 32.5, W: 16.2 };
     flat("main", P.l, P.s, P.L, P.W, 0.1, poolTexture(10, "#5cc6ea"), true);
     for (const d of [-1, 1]) {
       put(P.l + d * (P.L / 2 + 0.25), 0.12, P.s, 0.5, 0.1, P.W + 1, coping);
@@ -152,7 +173,6 @@ export function Aquatic({ world, name }: { world: World; name: string }) {
     put(standMid, 1.1, -W / 2 + 4.1, standLen, 0.06, 0.08, steel);
 
     // The diving pool, deeper blue, with the diving tower at its far end.
-    const D = { l: L / 2 - 2.5 - 7, s: 3.5, L: 14, W: 13 };
     flat("diving", D.l, D.s, D.L, D.W, 0.1, poolTexture(1, "#3aa6d6"), true);
     for (const d of [-1, 1]) {
       put(D.l + d * (D.L / 2 + 0.25), 0.12, D.s, 0.5, 0.1, D.W + 1, coping);
@@ -180,7 +200,6 @@ export function Aquatic({ world, name }: { world: World; name: string }) {
     }
 
     // The training pool, with red lane ropes.
-    const T = { l: L / 2 - 2.5 - 8, s: -W / 2 + 6.8, L: 16, W: 8 };
     flat("training", T.l, T.s, T.L, T.W, 0.1, poolTexture(5, "#62cbee"), true);
     for (const d of [-1, 1]) {
       put(T.l + d * (T.L / 2 + 0.25), 0.12, T.s, 0.5, 0.1, T.W + 1, coping);
