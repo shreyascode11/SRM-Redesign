@@ -22,7 +22,7 @@ import "../globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 // Keep in sync with useTranslations() calls in "use client" components (check: grep -rl useTranslations).
-const CLIENT_NAMESPACES = ["Lite", "Hero", "Ask", "Enquiry", "Senior", "Parent", "Assistant", "Palette", "Offline", "Cost"] as const;
+const CLIENT_NAMESPACES = ["Lite", "Hero", "Ask", "Enquiry", "Senior", "Parent", "Assistant", "Palette", "Offline", "Cost", "Shortlist"] as const;
 
 // Runs before first paint so Lite Mode and Parent Mode never flash. Failure is harmless: defaults apply.
 const liteAndParent = `try{(${applyLiteMode.toString()})(${JSON.stringify(LITE_STORAGE_KEY)})}catch(e){}try{(${applyParentMode.toString()})(${JSON.stringify(PARENT_STORAGE_KEY)})}catch(e){}`;
