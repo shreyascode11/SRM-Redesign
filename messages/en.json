@@ -2330,7 +2330,13 @@
       "imageAlt": "A student at the SRM arch gate in Walk SRM, the 3D campus game",
       "huntKicker": "Today's Daily Campus Hunt #{n}",
       "huntText": "The same five places for everyone today. Start at the main gate and find them all as fast as you can.",
-      "huntCta": "Play today's hunt"
+      "huntCta": "Play today's hunt",
+      "spots": {
+        "spotsLabel": "Jump straight in",
+        "pool": "🏊 Swim at the aquatic complex",
+        "track": "🏃 Race a lap of the track",
+        "train": "🚆 Catch the train at Potheri"
+      }
     }
   },
   "Visit": {
