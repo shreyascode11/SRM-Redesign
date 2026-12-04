@@ -33,7 +33,7 @@ export function StreetMap({
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
         <span>© OpenStreetMap contributors</span>
-        <a href={link} className="text-sm">
+        <a href={link} className="inline-flex min-h-11 items-center text-sm">
           {linkLabel}
         </a>
       </figcaption>
