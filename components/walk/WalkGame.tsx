@@ -10,6 +10,7 @@ import { bestFor, fmtTime, huntNumber, huntPlaces, KIND_EMOJI, saveHunt, streak 
 import { cleanRoomCode, newRoomCode, Party, type Pose } from "./party";
 import { PhotoMode } from "./Photo";
 import { type Npc, type Overlay, Scene, type Sky } from "./Scene";
+import type { LapEvent } from "./Stadium";
 import { carrying, type Game, jump, loadOutfit, loadProgress, newGame, type Progress, saveOutfit, saveProgress, stepTarget } from "./state";
 
 const noSub = () => () => {};
@@ -244,6 +245,35 @@ export default function WalkGame({ script, onExit, startWithOutfit, startTour = 
     },
     [flash, ui],
   );
+
+  // ── The lap race on the running track: the clock on screen, your best lap, friends told ──
+  const [lapStart, setLapStart] = useState<number | null>(null);
+  const lapSecs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+  const onLap = useCallback(
+    (e: LapEvent) => {
+      if (e.kind === "cancel") return setLapStart(null);
+      setLapStart(Date.now());
+      if (e.kind === "start") return flash(ui.lapGo!);
+      let best = e.ms;
+      try {
+        const old = Number(localStorage.getItem("srm-walk-lap-best"));
+        if (old > 0 && old < e.ms) best = old;
+        else localStorage.setItem("srm-walk-lap-best", String(Math.round(e.ms)));
+      } catch {
+        // Not remembered; the time still shows.
+      }
+      game.current.anim.cheer = 1.4;
+      flash(best === e.ms ? fmt(ui.lapBest!, { t: lapSecs(e.ms) }) : fmt(ui.lapDone!, { t: lapSecs(e.ms), b: lapSecs(best) }));
+      partyRef.current?.say(fmt(ui.lapChat!, { t: lapSecs(e.ms) }));
+    },
+    [flash, ui],
+  );
+  const [, setLapTick] = useState(0);
+  useEffect(() => {
+    if (lapStart === null) return;
+    const id = window.setInterval(() => setLapTick((n) => n + 1), 100);
+    return () => window.clearInterval(id);
+  }, [lapStart]);
 
   // ── A train pulling into Potheri: a toast and two notes on the horn ──
   const onTrain = useCallback(() => {
@@ -950,6 +980,7 @@ export default function WalkGame({ script, onExit, startWithOutfit, startTour = 
               onChime={onChime}
               onTrain={onTrain}
               onGoal={onGoal}
+              onLap={onLap}
               party={party}
               partyVersion={partyVersion}
             />
@@ -1070,6 +1101,11 @@ export default function WalkGame({ script, onExit, startWithOutfit, startTour = 
                   </button>
                 </div>
               )
+            ) : null}
+            {lapStart !== null && !hunt && !talk ? (
+              <p role="timer" aria-live="off" className="pointer-events-none absolute top-32 left-3 rounded-full bg-[#b5553c] px-4 py-2 text-sm font-bold text-white shadow-lg tabular-nums">
+                🏃 {fmt(ui.lapTime!, { t: lapSecs(Date.now() - lapStart) })}
+              </p>
             ) : null}
             {hunt && !talk ? (
               <p role="timer" aria-live="off" className="pointer-events-none absolute top-32 left-3 inline-flex items-center gap-2 rounded-full bg-[#14101a]/85 py-1 pr-1 pl-4 text-sm font-bold text-white shadow-lg backdrop-blur">

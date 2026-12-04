@@ -9,7 +9,7 @@ import { type Anim, Character, newAnim, OUTFIT_SIZES } from "./Character";
 import { Aquatic, poolLayout } from "./Aquatic";
 import { Friends } from "./Friends";
 import { Grounds } from "./Grounds";
-import { Stadium } from "./Stadium";
+import { type LapEvent, Stadium } from "./Stadium";
 import type { Party } from "./party";
 import { Railway } from "./Railway";
 import { Held, QUEST_LOOPS, Rewards } from "./Rewards";
@@ -76,6 +76,7 @@ export function Scene({
   onChime,
   onTrain,
   onGoal,
+  onLap,
   party,
   partyVersion,
 }: {
@@ -101,6 +102,8 @@ export function Scene({
   onTrain: () => void;
   /** A goal at the sports ground: the score so far. */
   onGoal: (blue: number, gold: number) => void;
+  /** The lap race on the running track: started, finished (with the time) or stopped. */
+  onLap: (e: LapEvent) => void;
   /** Friends in your multiplayer room, if you're in one. */
   party: Party | null;
   partyVersion: number;
@@ -636,7 +639,7 @@ export function Scene({
         </group>
       ))}
       <Grounds world={world} />
-      <Stadium world={world} game={game} onGoal={onGoal} />
+      <Stadium world={world} game={game} onGoal={onGoal} onLap={onLap} />
       <Aquatic world={world} name={names["aquatic-complex"] ?? "Dr T.R. Paarivendhar Aquatic Complex"} />
       <Rewards world={world} npcs={npcs} done={done} />
       {world.rail ? <Railway world={world} game={game} onTrain={onTrain} /> : null}

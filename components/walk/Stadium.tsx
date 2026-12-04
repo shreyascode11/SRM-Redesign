@@ -138,6 +138,56 @@ function ballTexture() {
  * the pitch, and a ball over the goal line between the posts is a goal (blue at one end, gold at the other); then it
  * goes back to the centre spot.
  */
+/**
+ * A timed lap of the running track: crossing the finish line on the track starts the clock; going all the way round
+ * (both bends and the back straight) and crossing it again the same way is a lap, and the next one starts at once.
+ * Leaving the track for a few seconds, or taking over four minutes, stops it.
+ */
+function LapTimer({ frame, game, onLap }: { frame: NonNullable<ReturnType<typeof groundFrame>>; game: React.RefObject<Game>; onLap: (e: LapEvent) => void }) {
+  const st = useRef({ running: false, t0: 0, dir: 0, seen: 0, prevL: 0, prevOn: false, away: 0 });
+  const cos = Math.cos(frame.yaw);
+  const sin = Math.sin(frame.yaw);
+  useFrame((_, dtRaw) => {
+    const g = game.current;
+    if (!g) return;
+    const dt = Math.min(dtRaw, 0.1);
+    const b = st.current;
+    const dx = g.pos.x - frame.x;
+    const dz = g.pos.z - frame.z;
+    const l = dx * cos - dz * sin;
+    const s = dx * sin + dz * cos;
+    // How far from the oval's middle line: on the track between the inner lane and the apron's edge.
+    const r = Math.hypot(Math.max(0, Math.abs(l) - frame.S / 2), s);
+    const on = r > frame.r0 - 1.5 && r < frame.outer + 2;
+    const line = frame.S / 2 - 2;
+    const crossed = b.prevOn && on && s < 0 && (b.prevL - line) * (l - line) < 0;
+    const dir = Math.sign(l - b.prevL);
+    const now = performance.now();
+    if (b.running) {
+      if (on) {
+        b.away = 0;
+        if (l > frame.S / 2) b.seen |= 1;
+        else if (l < -frame.S / 2) b.seen |= 4;
+        else if (s > 0) b.seen |= 2;
+      } else b.away += dt;
+      if (b.away > 4 || now - b.t0 > 240_000) {
+        b.running = false;
+        onLap({ kind: "cancel" });
+      } else if (crossed && dir === b.dir && b.seen === 7) {
+        onLap({ kind: "done", ms: now - b.t0 });
+        b.t0 = now;
+        b.seen = 0;
+      }
+    } else if (crossed && dir !== 0) {
+      Object.assign(b, { running: true, t0: now, dir, seen: 0, away: 0 });
+      onLap({ kind: "start" });
+    }
+    b.prevL = l;
+    b.prevOn = on;
+  });
+  return null;
+}
+
 function Ball({ frame, game, onGoal }: { frame: NonNullable<ReturnType<typeof groundFrame>>; game: React.RefObject<Game>; onGoal: (blue: number, gold: number) => void }) {
   const R = 0.22;
   const mesh = useRef<THREE.Mesh>(null);
@@ -361,7 +411,9 @@ function pitchTexture(L: number, W: number) {
   return t;
 }
 
-export function Stadium({ world, game, onGoal }: { world: World; game: React.RefObject<Game>; onGoal: (blue: number, gold: number) => void }) {
+export type LapEvent = { kind: "start" } | { kind: "done"; ms: number } | { kind: "cancel" };
+
+export function Stadium({ world, game, onGoal, onLap }: { world: World; game: React.RefObject<Game>; onGoal: (blue: number, gold: number) => void; onLap: (e: LapEvent) => void }) {
   const built = useMemo(() => {
     const f = groundFrame(world);
     if (!f) return null;
@@ -471,6 +523,7 @@ export function Stadium({ world, game, onGoal }: { world: World; game: React.Ref
       <mesh geometry={built.net} material={netMat} userData={{ noInk: true }} />
       <Floodlights lamps={built.lamps} yaw={f.yaw} />
       <Ball frame={f} game={game} onGoal={onGoal} />
+      {f.track ? <LapTimer frame={f} game={game} onLap={onLap} /> : null}
       {f.track ? <mesh geometry={built.fin} material={toon({ color: "#f6f2ea" })} position={[finAt[0], 0.09, finAt[1]]} rotation-y={f.yaw} userData={{ noInk: true }} /> : null}
     </group>
   );
