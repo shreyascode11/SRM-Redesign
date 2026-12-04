@@ -236,7 +236,7 @@ export function ProgrammeExplorer({ cards, colleges, strings }: { cards: Explore
               className="min-h-12 w-full rounded-full border border-[var(--line)] bg-[#ffffff] pr-4 pl-12 text-base text-[#000] placeholder:text-[#666]"
             />
           </label>
-          <div role="group" aria-label={strings.search} className="flex gap-2">
+          <div role="group" aria-label={strings.search} className="flex flex-wrap gap-2">
             {(["all", "UG", "PG"] as const).map((l) => (
               <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={pill}>
                 {l === "all" ? strings.all : l === "UG" ? strings.ug : strings.pg}
