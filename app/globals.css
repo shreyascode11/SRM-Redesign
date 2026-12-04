@@ -703,6 +703,13 @@ html:has([data-grail]) {
   line-height: 0.92;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  /* The heading is the box its longest word is measured against (see .grail-fit). */
+  container-type: inline-size;
+}
+/* A long word ("Kattankulathur") never breaks between letters: the heading shrinks until it fits on a line. */
+.grail-fit {
+  display: block;
+  font-size: min(1em, calc(100cqw / var(--fit, 1)));
 }
 :lang(ta) .grail-display,
 :lang(hi) .grail-display {
@@ -723,6 +730,7 @@ html:has([data-grail]) {
    (GrailMotion sets data-in). Hidden only once that script is running, so without it nothing is ever hidden. */
 .grail-word {
   display: inline-block;
+  white-space: nowrap;
   overflow: hidden;
   vertical-align: top;
   padding-bottom: 0.1em;
