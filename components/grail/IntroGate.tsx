@@ -3,11 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 
 /** How many screens of scrolling the gate takes. Lower = faster. Keep in step with .grail-intro-spacer (100svh + this). */
-const INTRO_SCREENS = 1.2;
+const INTRO_SCREENS = 2;
 
 const FRAMES = 73;
 const src = (i: number) => `/media/intro/f-${String(i + 1).padStart(3, "0")}.webp`;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+/**
+ * Put the reader at the top of the hero and stop there: smooth scrolling (Lenis, see lib/motion-scenes) and a
+ * phone's own fling both keep moving after a jump, which carried people straight past the hero.
+ */
+function land() {
+  const html = document.documentElement;
+  window.dispatchEvent(new CustomEvent("srm:land", { detail: { y: 0 } }));
+  window.scrollTo(0, 0);
+  html.style.overflow = "hidden";
+  window.setTimeout(() => {
+    html.style.overflow = "";
+  }, 500);
+}
 
 /**
  * The opening: a camera glide towards the SRM gate that plays as you scroll, then melts into the homepage.
@@ -83,7 +97,7 @@ export function IntroGate({ label, hint, skip, loading }: { label: string; hint:
     };
     size();
 
-    // The spacer is 220svh tall; the page's own content starts 120svh down (INTRO_SCREENS screens of scrolling). The glide plays over the first 85% of that
+    // The spacer is 300svh tall; the page's own content starts 200svh down (INTRO_SCREENS screens of scrolling). The glide plays over the first 85% of that
     // and the picture fades out over the last 25%, as the camera passes under the gate.
     let frame = 0;
     let completed = false;
@@ -104,10 +118,10 @@ export function IntroGate({ label, hint, skip, loading }: { label: string; hint:
         box.style.display = "none";
         completed = true;
         unlock();
-        // The intro is over for this visit: collapse its scroll space and keep the reader exactly where they are, so
-        // scrolling back up reaches the homepage hero instead of an empty stretch.
+        // The intro is over for this visit: collapse its scroll space and land on the hero (where the picture just
+        // faded to), so scrolling back up reaches the hero instead of an empty stretch.
         delete html.dataset.intro;
-        window.scrollTo(0, Math.max(0, y - D));
+        land();
         try {
           sessionStorage.setItem("srm-intro-seen", "1");
         } catch {
@@ -163,7 +177,7 @@ export function IntroGate({ label, hint, skip, loading }: { label: string; hint:
     }
     document.querySelector("header")?.removeAttribute("inert");
     setDone(true);
-    window.scrollTo(0, 0);
+    land();
   }
 
   return (

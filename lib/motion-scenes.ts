@@ -21,6 +21,16 @@ export function startMotion(): () => void {
     prevent: (node) => !!node.closest("dialog, [data-lenis-prevent]"),
   });
   lenis.on("scroll", ScrollTrigger.update);
+  // The homepage intro hands over to the page (event "srm:land"): jump there at once and drop any momentum still
+  // queued up, so a flick through the intro doesn't carry on past the hero.
+  const land = (e: Event) => {
+    const y = (e as CustomEvent<{ y?: number }>).detail?.y ?? 0;
+    lenis.stop();
+    lenis.scrollTo(y, { immediate: true, force: true });
+    window.setTimeout(() => lenis.start(), 500);
+  };
+  window.addEventListener("srm:land", land);
+  cleanups.push(() => window.removeEventListener("srm:land", land));
   const tick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);

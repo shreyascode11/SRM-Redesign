@@ -1348,7 +1348,7 @@ html[data-ab-programme-cta="b"] [data-ab="programme-cta"][data-ab-variant="a"] {
 }
 html[data-intro="on"] .grail-intro-spacer {
   display: block;
-  height: 220svh; /* 100svh + IntroGate's INTRO_SCREENS (1.2) */
+  height: 300svh; /* 100svh + IntroGate's INTRO_SCREENS (2) */
 }
 /* The homepage's first chapter slides up under the fading picture. */
 html[data-intro="on"] [data-grail] > .grail-intro-spacer + .grail-intro + section {
