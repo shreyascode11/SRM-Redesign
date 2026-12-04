@@ -797,6 +797,18 @@ export default function WalkGame({ script, onExit, startWithOutfit, startTour = 
     const id = window.setInterval(() => setHuntTick((n) => n + 1), 500);
     return () => window.clearInterval(id);
   }, [hunt]);
+  // Opened from a link to a place (?at=sports-ground): start right there.
+  const atLink = useRef(false);
+  useEffect(() => {
+    if (atLink.current || !world || !tools) return;
+    atLink.current = true;
+    const id = new URLSearchParams(window.location.search).get("at");
+    const p = id ? world.places[id] : undefined;
+    if (!p) return;
+    const [x, z] = tools.collider.resolve(p.door[0] + 2, p.door[1] + 2, 0.8);
+    game.current.pos = { x, z };
+    game.current.route = [];
+  }, [world, tools]);
   // Opened from a shared result (?hunt=…): show today's hunt.
   const huntLink = useRef(false);
   useEffect(() => {
