@@ -257,6 +257,17 @@ html:has(dialog[open]:modal) {
   line-height: 1.1;
 }
 
+/* The header's Menu button goes icon-only on the narrowest phones, and below 400px in Tamil (its word is long). */
+@media (width < 23rem) {
+  .menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media (width < 25rem) {
   :lang(ta) .menu-label {
     position: absolute;

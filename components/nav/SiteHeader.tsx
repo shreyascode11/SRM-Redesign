@@ -61,7 +61,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         if (openId && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenId(null);
       }}
     >
-      <div className="site-container flex h-16 items-center gap-2 xl:gap-4">
+      <div className="site-container flex h-16 items-center gap-2 max-[23rem]:gap-1 xl:gap-4">
         <Link href="/" aria-label={nav.labels.home} className="mr-auto flex min-h-11 shrink-0 items-center gap-2 text-fg no-underline">
           <Wordmark />
         </Link>
@@ -115,7 +115,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
           href={nav.apply.href}
           externalHint={nav.labels.external}
           data-magnetic
-          className="relative inline-flex min-h-11 items-center overflow-hidden rounded-full border-2 border-[var(--action-edge)] bg-action px-5 font-semibold whitespace-nowrap text-on-action no-underline"
+          className="relative inline-flex min-h-11 shrink-0 items-center overflow-hidden rounded-full border-2 border-[var(--action-edge)] bg-action px-5 font-semibold whitespace-nowrap text-on-action no-underline max-[23rem]:px-3.5 max-[23rem]:text-sm"
         >
           {nav.labels.apply}
         </SmartLink>
@@ -127,7 +127,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
           className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 font-medium xl:hidden"
         >
           <MenuIcon />
-          {/* Icon-only below 400px in Tamil (its label squeezes the icon out); name stays for AT. See globals.css. */}
+          {/* Icon-only on the narrowest phones (below 400px in Tamil); the name stays for screen readers. See globals.css. */}
           <span className="menu-label">{nav.labels.menu}</span>
         </button>
       </div>
@@ -266,7 +266,7 @@ function MobileSection({ section, uid, externalHint }: { section: NavSection; ui
 /** SRM's official logo (white version from srmist.edu.in, rasterised from its 170 kB SVG; next/image serves ~10 kB).
     Decorative here: the link around it carries the accessible name. */
 function Wordmark() {
-  return <Image src={srmLogo} alt="" loading="eager" sizes="120px" className="h-9 w-auto sm:h-10" />;
+  return <Image src={srmLogo} alt="" loading="eager" sizes="120px" className="h-9 w-auto max-[23rem]:h-8 sm:h-10" />;
 }
 
 function Chevron({ open }: { open: boolean }) {
