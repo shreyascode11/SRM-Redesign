@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { SaveHeart } from "@/components/shortlist/SaveHeart";
 import { Photo } from "@/components/ui/Photo";
 import { telHref, type HostelBlock } from "@/lib/hostels";
 import { findMedia } from "@/lib/media";
@@ -15,7 +16,7 @@ export async function BlockCard({ block }: { block: HostelBlock }) {
   ].filter(Boolean);
 
   return (
-    <li className="grail-paper flex flex-col overflow-hidden">
+    <li id={block.slug} className="grail-paper flex scroll-mt-24 flex-col overflow-hidden">
       {findMedia(block.photo) ? (
         <Photo src={block.photo} alt={t("block.photoAlt", { name: block.name })} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="aspect-[4/3] w-full" />
       ) : (
@@ -24,7 +25,10 @@ export async function BlockCard({ block }: { block: HostelBlock }) {
         </div>
       )}
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="font-display text-xl font-bold">{block.name}</h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-xl font-bold">{block.name}</h3>
+          <SaveHeart kind="h" slug={block.slug} name={block.name} className="-mt-2.5 shrink-0" />
+        </div>
         {facts.length ? <p className="text-sm text-fg-muted">{facts.join(" · ")}</p> : null}
         {block.extras?.length ? (
           <ul className="flex flex-wrap gap-2">
