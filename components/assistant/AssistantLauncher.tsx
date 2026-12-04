@@ -32,9 +32,16 @@ export function AssistantLauncher({ call }: { call: { display: string; tel: stri
     }
     const show = window.setTimeout(() => setNudge(true), 5000);
     const hide = window.setTimeout(() => setNudge(false), 12000);
+    // Reading on: the bubble gets out of the way (on a phone it would sit over the text).
+    const away = () => {
+      clearTimeout(show);
+      setNudge(false);
+    };
+    window.addEventListener("scroll", away, { passive: true, once: true });
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
+      window.removeEventListener("scroll", away);
     };
   }, []);
 
