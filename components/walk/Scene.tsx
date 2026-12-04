@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { Outfit } from "@/lib/walk/script";
 import { chennaiHour, type Collider, type Paths, type World, type XZ } from "@/lib/walk/world";
 import { type Anim, Character, newAnim, OUTFIT_SIZES } from "./Character";
-import { Aquatic } from "./Aquatic";
+import { Aquatic, poolLayout } from "./Aquatic";
 import { Friends } from "./Friends";
 import { Grounds } from "./Grounds";
 import { Stadium } from "./Stadium";
@@ -109,6 +109,9 @@ export function Scene({
   const player = useRef<THREE.Group>(null);
   const npcRefs = useRef(new Map<string, THREE.Group>());
   const beacon = useRef<THREE.Group>(null);
+  // The pools you can swim in, and the ripples round you while you do.
+  const pools = useMemo(() => poolLayout(world), [world]);
+  const ripples = useRef<THREE.Group>(null);
   const arrow = useRef<THREE.Mesh>(null);
   const crate = useRef<THREE.Group>(null);
   const playerAnim = useMemo(() => ({ current: game.current.anim }), [game]);
@@ -310,7 +313,10 @@ export function Scene({
     // Run only when you ask to: the Run button (or R), or Shift held. A full thumb stick or a long tap-to-walk route
     // walks; they used to switch to running on their own, so on a phone walking and running felt the same.
     const runOn = g.run || g.keys.has("shift");
-    const want = len > 0.05 ? (runOn ? RUN : WALK) * g.pace * Math.min(1, len) : 0;
+    // In a pool you swim: slower (Run still helps), no jumping, and you sink to your shoulders.
+    g.swimming = !!pools?.inWater(g.pos.x, g.pos.z) && g.jumpY <= 0;
+    g.anim.swim += ((g.swimming ? 1 : 0) - g.anim.swim) * Math.min(1, dt * 5);
+    const want = len > 0.05 ? (g.swimming ? (runOn ? 3.4 : 2.2) : runOn ? RUN : WALK) * g.pace * Math.min(1, len) : 0;
     g.speed += (want - g.speed) * Math.min(1, dt * (want > g.speed ? 6 : 10));
     if (len > 0.05) {
       const h = Math.atan2(mx, mz);
@@ -338,7 +344,17 @@ export function Scene({
     g.anim.air += ((g.jumpY > 0.05 ? 1 : 0) - g.anim.air) * Math.min(1, dt * 14);
     curve.uCenter.value.set(g.pos.x, g.pos.z);
     if (player.current) {
-      player.current.position.set(g.pos.x, g.jumpY, g.pos.z);
+      player.current.position.set(g.pos.x, g.jumpY - g.anim.swim * 0.4, g.pos.z);
+      if (ripples.current) {
+        ripples.current.visible = g.anim.swim > 0.3;
+        ripples.current.position.set(g.pos.x + Math.sin(g.heading) * 0.6, 0.13, g.pos.z + Math.cos(g.heading) * 0.6);
+        // Two rings spreading out and fading, one after the other.
+        ripples.current.children.forEach((r, i) => {
+          const p = (curve.uTime.value * (0.6 + g.speed * 0.15) + i * 0.5) % 1;
+          r.scale.setScalar(0.5 + p * 1.6);
+          ((r as THREE.Mesh).material as THREE.MeshToonMaterial).opacity = (1 - p) * 0.7 * g.anim.swim;
+        });
+      }
       player.current.rotation.y = g.heading;
     }
     // The sun (and its shadow box) follows you.
@@ -636,6 +652,14 @@ export function Scene({
           <Character outfit={w.outfit} anim={w.anim as React.RefObject<Anim>} blob={quality === "low"} />
         </group>
       ))}
+      <group ref={ripples} visible={false} userData={{ noInk: true }}>
+        {[0, 1].map((i) => (
+          <mesh key={i} rotation-x={-Math.PI / 2} userData={{ noInk: true }}>
+            <ringGeometry args={[0.55, 0.68, 28]} />
+            <meshToonMaterial color="#ffffff" transparent depthWrite={false} />
+          </mesh>
+        ))}
+      </group>
       <group ref={beacon} visible={false} userData={{ noInk: true }}>
         <mesh position-y={40} material={toon({ color: "#ffd166", transparent: true, opacity: 0.22 })}>
           <cylinderGeometry args={[1.6, 1.6, 80, 16, 1, true]} />

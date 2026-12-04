@@ -8,7 +8,7 @@ import { type Anim, DEFAULT_OUTFIT, newAnim, OUTFIT_SIZES } from "./Character";
  */
 /** Start a jump if you're on the ground and free to move. */
 export const jump = (g: Game) => {
-  if (g.jumpY > 0 || g.frozen || g.paused) return;
+  if (g.jumpY > 0 || g.frozen || g.paused || g.swimming) return;
   g.jumpV = 6.4;
   g.jumpY = 0.001;
 };
@@ -24,6 +24,8 @@ export type Game = {
   pace: number;
   /** Jumping: height above the ground and upward speed. */
   jumpY: number;
+  /** In one of the aquatic complex's pools (you swim, and can't jump). */
+  swimming: boolean;
   jumpV: number;
   route: XZ[];
   onArrive: (() => void) | null;
@@ -50,6 +52,7 @@ export const newGame = (start: XZ, people: string[]): Game => ({
   run: false,
   pace: 1,
   jumpY: 0,
+  swimming: false,
   jumpV: 0,
   route: [],
   onArrive: null,
