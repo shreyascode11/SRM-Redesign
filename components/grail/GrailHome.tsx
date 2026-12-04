@@ -448,6 +448,24 @@ export async function GrailHome() {
               <Link href="/walk" className="grail-cta mt-6 w-fit">
                 {walk("promo.cta")} ▸
               </Link>
+              {/* Shortcuts straight to a spot in the game (/walk?at=…). */}
+              <nav aria-label={walk("promo.spots.spotsLabel")} className="mt-4 flex flex-wrap gap-2">
+                {(
+                  [
+                    ["pool", "aquatic-complex"],
+                    ["track", "sports-ground"],
+                    ["train", "potheri"],
+                  ] as const
+                ).map(([k, at]) => (
+                  <Link
+                    key={k}
+                    href={`/walk?at=${at}`}
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/20 bg-black/30 px-4 text-sm font-semibold text-[var(--fg)] no-underline hover:border-[var(--fg)]"
+                  >
+                    {walk(`promo.spots.${k}`)}
+                  </Link>
+                ))}
+              </nav>
               {/* Today's Daily Campus Hunt: the same five places for everyone today. */}
               <TodayHunt
                 places={walkContent.places
