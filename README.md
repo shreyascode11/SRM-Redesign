@@ -270,7 +270,10 @@ docs/               audit results, design reference, README images
 
 ## Credits
 
-**Made by Shreyas, Tulsi and Arnadeep.**
+**Made by [Shreyas](https://shreyas-portfolio-virid.vercel.app/), Tulsi and Arnadeep.**
+
+Shreyas ([@shreyascode11](https://github.com/shreyascode11)), the lead developer, is a full-stack AI developer and CSE student at
+SRM Institute of Science and Technology (SRMIST), Chennai.
 
 The SRM name, logo, emblem and photographs belong to SRM Institute of Science and Technology and are used only in this
 concept redesign. Map data © OpenStreetMap contributors (ODbL). The homepage's structure and motion take their cue from
